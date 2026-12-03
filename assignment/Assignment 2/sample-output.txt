@@ -1,0 +1,21 @@
+All students:
+ID: 101 | Name: Ava Patel | Marks: 92 | Grade: A
+ID: 102 | Name: Noah Kim | Marks: 81 | Grade: B
+ID: 103 | Name: Mia Chen | Marks: 76 | Grade: C
+ID: 104 | Name: Liam Garcia | Marks: 63 | Grade: D
+ID: 105 | Name: Zoe Brown | Marks: 48 | Grade: F
+ID: 106 | Name: Ethan Wilson | Marks: 55 | Grade: F
+ID: 107 | Name: Isla Davis | Marks: 39 | Grade: F
+ID: 108 | Name: Oliver Martin | Marks: 100 | Grade: A
+ID: 109 | Name: Amara Singh | Marks: 50 | Grade: F
+ID: 110 | Name: Leo Thompson | Marks: 67 | Grade: D
+
+STUDENT PERFORMANCE REPORT
+--------------------------
+Total students: 10
+Passed students (50+): 8
+Highest mark: 100
+Average mark: 67.10
+
+Student search:
+No student found with ID 999.
