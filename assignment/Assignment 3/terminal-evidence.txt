@@ -1,0 +1,49 @@
+Assignment 3 Git evidence
+========================
+
+The history and push excerpts below were captured immediately before this evidence file was added; the file itself is committed and pushed afterward.
+
+Remote:
+  https://github.com/Karvendhan2409/HCL_Training
+
+Published branches:
+  main                                  834a4bf Resolve student record merge conflict
+  feature/assignment-3-student-records  f794a9e Add student record application for Assignment 3
+  conflict/left                         1eb96ea Record left branch conflict contribution
+  conflict/right                        d0b6580 Record right branch conflict contribution
+
+Merge history (`git log --graph --oneline --all`):
+  *   834a4bf (HEAD -> main, origin/main) Resolve student record merge conflict
+  |\  
+  | * d0b6580 (origin/conflict/right) Record right branch conflict contribution
+  * |   5157f98 Merge left conflict demonstration branch
+  |\ \  
+  | |/  
+  |/|   
+  | * 1eb96ea (origin/conflict/left) Record left branch conflict contribution
+  |/  
+  *   fc0e57f Merge student record application feature
+  |\  
+  | * f794a9e (origin/feature/assignment-3-student-records) Add student record application for Assignment 3
+  |/  
+
+Push (`git push -u origin main feature/assignment-3-student-records conflict/left conflict/right`):
+  To https://github.com/Karvendhan2409/HCL_Training
+     ca0b6d9..834a4bf  main -> main
+     [new branch]      feature/assignment-3-student-records -> feature/assignment-3-student-records
+     [new branch]      conflict/left -> conflict/left
+     [new branch]      conflict/right -> conflict/right
+
+Pull (`git pull origin main`):
+  From https://github.com/Karvendhan2409/HCL_Training
+   * branch            main       -> FETCH_HEAD
+  Already up to date.
+
+Conflict resolution:
+  Git reported a content conflict in conflict-demo.txt when merging conflict/right.
+  The resolution removed Git's conflict markers and preserved both contributions:
+  Resolution: retain both branch messages (left + right).
+
+Maven verification:
+  mvn test: 3 tests run, 0 failures, 0 errors, 0 skipped.
+  mvn package: BUILD SUCCESS.
