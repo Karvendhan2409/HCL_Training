@@ -1,1 +1,1 @@
-Resolution: retain the left branch contribution.
+Resolution: retain both branch messages (left + right).
