@@ -1,1 +1,1 @@
-Resolution: initial baseline.
+Resolution: retain the right branch contribution.
