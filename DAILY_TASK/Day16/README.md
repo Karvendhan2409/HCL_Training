@@ -10,6 +10,14 @@ The final example makes Supplier B fail. Its `CompletableFuture.exceptionally`
 handler reports the failure and returns an unavailable quote without discarding
 the other suppliers' successful quotes.
 
+## Shape and Invoice Lab (Java 21+)
+
+`ShapeInvoiceLab` models `Circle`, `Rectangle`, and `Triangle` as records behind
+a sealed `Shape` interface. Its pattern-matching switch is exhaustive over the
+permitted shape types. The lab also builds an invoice email with a text block,
+cleans input with `strip()` and `isBlank()`, and catches the
+`UnsupportedOperationException` from modifying a `List.of(...)` list.
+
 ## Run
 
 From the repository root in PowerShell:
@@ -17,6 +25,7 @@ From the repository root in PowerShell:
 ```powershell
 javac -d out DAILY_TASK/Day16/*.java
 java -cp out Day16.PriceAggregatorDemo
+java -cp out Day16.ShapeInvoiceLab
 ```
 
 ## Verify
@@ -24,4 +33,5 @@ java -cp out Day16.PriceAggregatorDemo
 ```powershell
 javac -d out DAILY_TASK/Day16/*.java
 java -cp out Day16.PriceAggregatorDemoTest
+java -cp out Day16.ShapeInvoiceLabTest
 ```
