@@ -1,0 +1,16 @@
+Assignment 4 Maven verification
+===============================
+
+Commands executed from the Assignment 4 directory:
+
+  mvn compile
+    BUILD SUCCESS
+
+  mvn test
+    Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+    BUILD SUCCESS
+
+  mvn package
+    Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+    Created target/assignment-4-debugging-1.0.0.jar
+    BUILD SUCCESS
