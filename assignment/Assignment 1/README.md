@@ -1,18 +1,21 @@
-# Assignment 1: Modern Java (8-21)
+# Assignment 1: Student Filter with Functional Interfaces
 
-A small Java 21 console program demonstrating records, functional interfaces, streams, `Optional`, text blocks, and switch expressions.
+## Assignment
 
-## Contents
+1. Create a `Student` class or record with student ID, name, and marks. Store at least ten students in a collection.
+2. Use `Predicate` to filter students who scored 50 or above. Use `Function` to convert each student into a display string and `Consumer` to print the result.
 
-- `Student.java`: student record and marks-to-grade switch expression.
-- `StudentData.java`: sample collection of ten students.
-- `StudentReport.java`: filtering, display, statistics, and safe ID lookup.
+## Files
+
+- `Student.java`: student record with ID, name, and marks.
+- `StudentData.java`: collection of ten sample students.
+- `StudentReport.java`: predicate filter and function-to-consumer display pipeline.
 - `sample-output.txt`: example console output.
-- `explanation.md`: one-page explanation of the functional interfaces and stream operations.
+- `explanation.md`: short explanation of the solution.
 
 ## Run
 
-From this directory, compile and run with JDK 17 or newer:
+From this directory, compile and run with JDK 16 or newer:
 
 ```text
 javac Student.java StudentData.java StudentReport.java

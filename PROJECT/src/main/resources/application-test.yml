@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:ngo_management;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+jwt:
+  secret: test-only-secret-key-that-is-at-least-32-bytes-long
+  expiration-minutes: 60
