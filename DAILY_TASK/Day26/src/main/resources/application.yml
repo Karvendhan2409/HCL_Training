@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: actuator-profile-lab
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,env,conditions
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Actuator Profile Lab
+    description: Externalized settings with dev/prod profiles and auto-configuration diagnostics
+
+app:
+  lab:
+    environment-name: default
+    max-retries: 3
+    banner-message: Running with default profile

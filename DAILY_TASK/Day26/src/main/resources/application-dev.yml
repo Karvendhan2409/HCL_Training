@@ -1,0 +1,8 @@
+server:
+  port: 8081
+
+app:
+  lab:
+    environment-name: development
+    max-retries: 2
+    banner-message: Development profile active

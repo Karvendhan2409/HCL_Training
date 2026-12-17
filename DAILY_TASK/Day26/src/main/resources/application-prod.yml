@@ -1,0 +1,8 @@
+server:
+  port: 8080
+
+app:
+  lab:
+    environment-name: production
+    max-retries: 5
+    banner-message: Production profile active
