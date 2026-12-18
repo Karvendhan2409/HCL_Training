@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="NGO donation, campaign, volunteer, and event management">
+    <title>HopeHub | NGO Management</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div id="auth-screen" class="auth-screen">
+        <section class="auth-brand">
+            <div class="brand-mark">H</div>
+            <p class="eyebrow">NGO Operations Platform</p>
+            <h1>Good work deserves<br><span>better coordination.</span></h1>
+            <p class="brand-copy">Manage donations, campaigns, volunteers, and community events from one secure workspace.</p>
+            <div class="auth-points">
+                <span>Secure role-based access</span>
+                <span>Real-time operational data</span>
+                <span>Persistent local database</span>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card">
+                <div class="mobile-brand">
+                    <div class="brand-mark">H</div>
+                    <strong>HopeHub</strong>
+                </div>
+                <div class="auth-tabs" role="tablist">
+                    <button class="auth-tab active" data-auth-tab="login">Sign in</button>
+                    <button class="auth-tab" data-auth-tab="register">Create account</button>
+                </div>
+                <div id="auth-message" class="auth-message" role="alert"></div>
+
+                <form id="login-form" class="auth-form">
+                    <div>
+                        <p class="eyebrow">Welcome back</p>
+                        <h2>Sign in to your workspace</h2>
+                    </div>
+                    <label>Email address
+                        <input name="email" type="email" autocomplete="email" placeholder="you@example.org" required>
+                    </label>
+                    <label>Password
+                        <input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                    </label>
+                    <button class="primary-button wide" type="submit">Sign in</button>
+                    <button class="demo-button" type="button" id="demo-login">Use demo administrator account</button>
+                </form>
+
+                <form id="register-form" class="auth-form hidden">
+                    <div>
+                        <p class="eyebrow">Join the community</p>
+                        <h2>Create your account</h2>
+                    </div>
+                    <label>Full name
+                        <input name="name" type="text" autocomplete="name" placeholder="Your name" required>
+                    </label>
+                    <label>Email address
+                        <input name="email" type="email" autocomplete="email" placeholder="you@example.org" required>
+                    </label>
+                    <label>Password
+                        <input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="8+ characters" required>
+                        <small>Include uppercase, lowercase, and a number.</small>
+                    </label>
+                    <label>I am a
+                        <select name="role" required>
+                            <option value="DONOR">Donor</option>
+                            <option value="VOLUNTEER">Volunteer</option>
+                        </select>
+                    </label>
+                    <button class="primary-button wide" type="submit">Create account</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <div id="app-shell" class="app-shell hidden">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark">H</div>
+                <div><strong>HopeHub</strong><span>NGO Operations</span></div>
+            </div>
+            <nav id="main-nav" aria-label="Main navigation"></nav>
+            <div class="sidebar-footer">
+                <div class="user-avatar" id="user-avatar"></div>
+                <div class="user-summary">
+                    <strong id="user-name"></strong>
+                    <span id="user-role"></span>
+                </div>
+                <button class="icon-button" id="logout-button" title="Sign out" aria-label="Sign out">↗</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-button" id="menu-button" aria-label="Open menu">☰</button>
+                <div>
+                    <p class="eyebrow" id="page-kicker">Workspace</p>
+                    <h1 id="page-title">Overview</h1>
+                </div>
+                <div class="topbar-actions">
+                    <span class="status-pill"><i></i> Database connected</span>
+                    <button class="icon-button" id="refresh-button" title="Refresh data" aria-label="Refresh data">↻</button>
+                </div>
+            </header>
+            <div id="view-root" class="view-root" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-backdrop" data-close-modal></div>
+        <section class="modal-card">
+            <header>
+                <div>
+                    <p class="eyebrow">Manage record</p>
+                    <h2 id="modal-title"></h2>
+                </div>
+                <button class="icon-button" data-close-modal aria-label="Close">×</button>
+            </header>
+            <div id="modal-body"></div>
+        </section>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <script src="/js/app.js" defer></script>
+</body>
+</html>

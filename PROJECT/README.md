@@ -2,9 +2,50 @@
 
 ## Project Overview
 
-The NGO Donation and Volunteer Management System is a proposed web application for organizing an NGO's donations, volunteers, campaigns, and community events in one place. It replaces scattered spreadsheets and paper records with a central system where authorized users can manage information and follow activity.
+The NGO Donation and Volunteer Management System is a complete web application for organizing an NGO's donations, volunteers, campaigns, and community events in one place. It includes a responsive browser interface, JWT-secured REST API, persistent database, role-based workflows, and automated tests.
 
-The initial version focuses on recording donations and managing core NGO information. Online payment processing, email notifications, and advanced reporting can be added in later phases. This README describes the planned system; it does not mean these features have already been implemented.
+The current release records donations without processing online payments. Email notifications and external payment providers are intentionally outside this release.
+
+## Run the finished application
+
+Requirements: Java 21, Maven 3.9+, and MySQL 8 or later.
+
+```powershell
+$env:DB_USERNAME = "ngo_user"
+$env:DB_PASSWORD = "replace-with-the-password-you-created"
+cd PROJECT\backend
+mvn spring-boot:run
+```
+
+Open <http://localhost:8080>. MySQL must be running, and `DB_USERNAME` and `DB_PASSWORD`
+must be set. Flyway creates the schema and inserts demo records into the `ngo_management`
+database on the first startup. Existing MongoDB data is not migrated.
+The backend packages the separate `frontend` files when it runs, so the UI and API remain
+available from the same origin.
+
+The application includes:
+
+- Role-aware dashboards and account profiles
+- User management and role changes for administrators
+- Search and status filters for campaigns, donations, volunteers, events, and users
+- Persistent notifications with unread counts and read controls
+- CSV exports for donations, volunteers, campaigns, and events
+- Donation, volunteer, and event management workflows
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@ngo.local` | `Password1` |
+| NGO Coordinator | `coordinator@ngo.local` | `Password1` |
+| Donor | `donor@ngo.local` | `Password1` |
+| Volunteer | `volunteer@ngo.local` | `Password1` |
+
+The browser UI supports account registration for donors and volunteers. Administrator and
+coordinator accounts are provisioned by the database seed.
+
+To reset the development database, stop the application, drop and recreate
+`ngo_management` in MySQL, then start the application again. Flyway will apply the schema
+and demo-data migrations. This deletes the database contents; never use this procedure in
+production.
 
 ## Goals
 
@@ -139,26 +180,20 @@ Non-functional requirements describe how securely, reliably, and effectively the
 
 Controllers handle HTTP requests, services own business rules, repositories handle database access, and models/entities represent persisted records. DTOs define the data exchanged through the API.
 
-## Proposed Project Structure
+## Project Structure
 
 ```text
-ngo-management/
-├── src/
-│   ├── main/
-│   │   ├── java/com/ngo/
-│   │   │   ├── NgoApplication.java
-│   │   │   ├── controller/
-│   │   │   ├── service/
-│   │   │   ├── repository/
-│   │   │   ├── model/
-│   │   │   ├── dto/
-│   │   │   ├── security/
-│   │   │   ├── exception/
-│   │   │   └── config/
-│   │   └── resources/
-│   │       └── application.properties
-│   └── test/
-└── pom.xml
+PROJECT/
+├── backend/
+│   ├── src/main/java/com/ngo/
+│   ├── src/main/resources/
+│   ├── src/test/java/com/ngo/
+│   └── pom.xml
+├── frontend/
+│   ├── css/styles.css
+│   ├── js/app.js
+│   └── index.html
+└── README.md
 ```
 
 ## Initial Data Model
@@ -215,10 +250,9 @@ The backend now uses a standard Maven layout under `src/main/java/com/ngo` and J
 The initial dependencies provide Spring Web, Spring Data JPA, Bean Validation, Spring
 Security, and the MySQL JDBC driver.
 
-### Local MySQL configuration
+### MySQL configuration
 
-Create the database and a dedicated application user, then provide credentials through
-environment variables:
+Create the database and a dedicated application user:
 
 ```sql
 CREATE DATABASE ngo_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -227,29 +261,30 @@ GRANT ALL PRIVILEGES ON ngo_management.* TO 'ngo_user'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-```text
-DB_URL=jdbc:mysql://localhost:3306/ngo_management?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-DB_USERNAME=ngo_user
-DB_PASSWORD=replace-with-a-secure-password
-SERVER_PORT=8080
-```
+Set credentials in PowerShell, then run the backend from its directory:
 
-Run the application with MySQL:
-
-```bash
+```powershell
+$env:DB_USERNAME = "ngo_user"
+$env:DB_PASSWORD = "replace-with-the-password-you-created"
+cd PROJECT\backend
 mvn spring-boot:run
 ```
 
-For automated tests and local startup verification without MySQL, the `test` profile uses
-an in-memory H2 database:
+The default connection URL is
+`jdbc:mysql://localhost:3306/ngo_management?serverTimezone=UTC`; override it with `DB_URL`
+if your MySQL server uses a different host, port, or database. Flyway applies the SQL files
+under `backend/src/main/resources/db/migration`. The application validates the JPA mappings
+against that schema and does not modify it automatically.
 
-```bash
+Automated tests use an isolated in-memory H2 database in MySQL compatibility mode:
+
+```powershell
+cd PROJECT\backend
 mvn test
 ```
 
-The test profile is for development verification only. Production and non-test environments
-must use MySQL. Flyway migrations will be added in Phase 2; Hibernate schema validation is
-currently enabled and no entities are defined yet.
+The old MongoDB database is left untouched, but the application no longer reads from it.
+For production, use environment-managed database credentials and set a strong `JWT_SECRET`.
 
 ## Phase 2: Database Design and JPA Model
 
@@ -376,8 +411,8 @@ JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRATION_MINUTES=60
 ```
 
-The application never provides a production fallback for `JWT_SECRET`. The test profile uses
-a clearly labeled test-only secret.
+The default JWT secret is for local development only. Set `JWT_SECRET` to a random value of
+at least 32 bytes before exposing the application outside a local environment.
 
 ### Authentication endpoints
 
