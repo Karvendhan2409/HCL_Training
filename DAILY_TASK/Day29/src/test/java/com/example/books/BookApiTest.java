@@ -1,0 +1,144 @@
+package com.example.books;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class BookApiTest {
+    private static final String BOOKS_URL = "/api/v1/books";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Test
+    void negotiatesJsonAndXmlWithAcceptHeader() throws Exception {
+        Book book = createBook("Books in Both Formats", "Format Author", "FORMAT-29");
+
+        mockMvc.perform(get(BOOKS_URL + "/" + book.id()).accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.title").value("Books in Both Formats"));
+
+        mockMvc.perform(get(BOOKS_URL + "/" + book.id()).accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML))
+                .andExpect(content().string(containsString("<title>Books in Both Formats</title>")));
+    }
+
+    @Test
+    void patchesOnlyProvidedFieldsAndRejectsEmptyOrBlankUpdates() throws Exception {
+        Book book = createBook("Original title", "Original author", "PATCH-29");
+
+        mockMvc.perform(patch(BOOKS_URL + "/" + book.id())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Updated title"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Updated title"))
+                .andExpect(jsonPath("$.author").value("Original author"))
+                .andExpect(jsonPath("$.genre").value("Fiction"));
+
+        mockMvc.perform(patch(BOOKS_URL + "/" + book.id())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch(BOOKS_URL + "/" + book.id())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": " "
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void findsBooksByGeneratedAuthorId() throws Exception {
+        createBook("First nested book", "Nested Author", "NESTED-1");
+        createBook("Second nested book", "nested author", "NESTED-2");
+
+        long authorId = findAuthorId("Nested Author");
+
+        mockMvc.perform(get("/api/v1/authors/{authorId}/books", authorId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].title").value("First nested book"))
+                .andExpect(jsonPath("$[1].title").value("Second nested book"));
+    }
+
+    @Test
+    void patchingAuthorMovesBookToTheNewAuthorsBooks() throws Exception {
+        Book book = createBook("Author change book", "Previous Author", "AUTHOR-PATCH-29");
+
+        mockMvc.perform(patch(BOOKS_URL + "/" + book.id())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "author": "Replacement Author"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.author").value("Replacement Author"));
+
+        long replacementAuthorId = findAuthorId("Replacement Author");
+        mockMvc.perform(get("/api/v1/authors/{authorId}/books", replacementAuthorId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(book.id()));
+    }
+
+    @Test
+    void returnsNotFoundForUnknownAuthor() throws Exception {
+        mockMvc.perform(get("/api/v1/authors/999999/books"))
+                .andExpect(status().isNotFound());
+    }
+
+    private Book createBook(String title, String author, String isbn) throws Exception {
+        String request = objectMapper.writeValueAsString(
+                new BookRequest(title, author, isbn, "Fiction"));
+        MvcResult result = mockMvc.perform(post(BOOKS_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return objectMapper.readValue(result.getResponse().getContentAsString(), Book.class);
+    }
+
+    private long findAuthorId(String name) throws Exception {
+        String authorsJson = mockMvc.perform(get("/api/v1/authors"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        JsonNode authors = objectMapper.readTree(authorsJson);
+        for (JsonNode author : authors) {
+            if (name.equals(author.path("name").asText())) {
+                return author.path("id").asLong();
+            }
+        }
+        throw new AssertionError("Author not found: " + name);
+    }
+}
