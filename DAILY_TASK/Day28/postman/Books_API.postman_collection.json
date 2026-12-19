@@ -1,0 +1,171 @@
+{
+  "info": {
+    "_postman_id": "1ca78e93-f90d-4c3b-8bbf-3f9f209fba28",
+    "name": "Day 28 - Books API",
+    "description": "CRUD, query filters, and HTTP status checks for the in-memory Books API. Run the requests in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "bookId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create book",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created with 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Location header points to created book', function () { pm.expect(pm.response.headers.get('Location')).to.include('/api/v1/books/'); });",
+              "pm.test('Created representation returned', function () { pm.expect(pm.response.json().title).to.eql('The Hobbit'); });",
+              "pm.collectionVariables.set('bookId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"The Hobbit\",\n  \"author\": \"J. R. R. Tolkien\",\n  \"isbn\": \"978-0547928227\",\n  \"genre\": \"Fantasy\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/books"
+      }
+    },
+    {
+      "name": "Search books by query and genre",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Search returns matching book', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().some(book => book.id === Number(pm.collectionVariables.get('bookId')))).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/books?q=tolkien&genre=fantasy",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "books"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "tolkien"
+            },
+            {
+              "key": "genre",
+              "value": "fantasy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get book",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Book can be fetched by id', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('bookId'))); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      }
+    },
+    {
+      "name": "Replace book",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Book is fully replaced', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().title).to.eql('The Hobbit - Updated'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"The Hobbit - Updated\",\n  \"author\": \"J. R. R. Tolkien\",\n  \"isbn\": \"978-0547928227\",\n  \"genre\": \"Fantasy\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      }
+    },
+    {
+      "name": "Delete book",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Deleted with 204 and no response body', function () { pm.response.to.have.status(204); pm.expect(pm.response.text()).to.eql(''); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      }
+    },
+    {
+      "name": "Deleted book is not found",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Deleted book returns 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      }
+    }
+  ]
+}
