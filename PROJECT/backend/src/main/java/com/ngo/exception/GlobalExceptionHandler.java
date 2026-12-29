@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.ngo.config.RequestCorrelationFilter;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -31,6 +32,11 @@ public class GlobalExceptionHandler {
         exception.getBindingResult().getFieldErrors().forEach(error ->
             fieldErrors.put(error.getField(), error.getDefaultMessage())
         );
+        LOGGER.warn(
+            "Request validation failed: method={} fieldCount={}",
+            request.getMethod(),
+            fieldErrors.size()
+        );
         return response(
             HttpStatus.BAD_REQUEST,
             "Validation failed",
@@ -44,9 +50,10 @@ public class GlobalExceptionHandler {
         ConstraintViolationException exception,
         HttpServletRequest request
     ) {
+        LOGGER.warn("Request constraint violation: method={}", request.getMethod());
         return response(
             HttpStatus.BAD_REQUEST,
-            exception.getMessage(),
+            "Validation failed",
             request,
             Map.of()
         );
@@ -131,7 +138,11 @@ public class GlobalExceptionHandler {
         Exception exception,
         HttpServletRequest request
     ) {
-        LOGGER.error("Unhandled request failure for {}", request.getRequestURI(), exception);
+        LOGGER.error(
+            "Unhandled request failure: method={} errorType={}",
+            request.getMethod(),
+            exception.getClass().getSimpleName()
+        );
         return response(
             HttpStatus.INTERNAL_SERVER_ERROR,
             "An unexpected error occurred",
@@ -153,6 +164,9 @@ public class GlobalExceptionHandler {
             request.getRequestURI(),
             fieldErrors
         );
-        return ResponseEntity.status(status).body(response);
+        return ResponseEntity.status(status)
+            .header(RequestCorrelationFilter.REQUEST_ID_HEADER,
+                (String) request.getAttribute(RequestCorrelationFilter.REQUEST_ID_ATTRIBUTE))
+            .body(response);
     }
 }

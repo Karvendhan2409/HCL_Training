@@ -24,3 +24,9 @@ jwt:
 
 server:
   port: 8080
+
+logging:
+  level:
+    com.ngo: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] [requestId=%X{requestId:-startup}] %logger{36} - %msg%n"
