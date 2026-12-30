@@ -16,6 +16,13 @@ repository creates its small table on first save and uses a prepared statement.
 The email gateway in the demo prints the outgoing message instead of contacting
 an external provider.
 
+The service validates, saves, then sends the notification. If a strategy reports
+a delivery failure, `RegistrationNotificationException` makes the partial
+success explicit: the registration is already saved, and callers should retry
+notification rather than repeat registration. Reliable automatic delivery
+across process crashes would require a transactional outbox; this small exercise
+does not implement one.
+
 ## Strategy and dependency inversion
 
 `RegistrationNotificationStrategy` defines an interchangeable notification

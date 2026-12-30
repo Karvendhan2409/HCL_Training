@@ -20,6 +20,10 @@ public final class RegistrationService {
     public void register(Registration registration) {
         validator.validate(registration);
         repository.save(registration);
-        notificationStrategy.notifyRegistration(registration);
+        try {
+            notificationStrategy.notifyRegistration(registration);
+        } catch (NotificationDeliveryException exception) {
+            throw new RegistrationNotificationException(exception);
+        }
     }
 }
