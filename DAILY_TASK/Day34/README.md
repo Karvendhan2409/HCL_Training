@@ -41,6 +41,11 @@ tests exercise the observable status codes, validation errors, and CRUD flow.
 H2 runs in memory so the module starts without a separate database. It is an
 exercise configuration, not a production persistence setup.
 
+The interactive Swagger UI is available at
+[`http://localhost:8080/swagger-ui/index.html`](http://localhost:8080/swagger-ui/index.html);
+the generated OpenAPI document is at
+[`http://localhost:8080/v3/api-docs`](http://localhost:8080/v3/api-docs).
+
 ## Run and test
 
 From this directory:

@@ -126,6 +126,23 @@ class ProductApiTest {
                 .andExpect(jsonPath("$.title").value("Malformed request"));
     }
 
+    @Test
+    void publishesInteractiveSwaggerUiAndOpenApiContract() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.info.title").value("Product Catalog API"))
+                .andExpect(jsonPath("$.paths['/api/v1/products'].get.summary").value("List products"))
+                .andExpect(jsonPath("$.paths['/api/v1/products'].post.responses['201']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/products/{id}'].put").exists())
+                .andExpect(jsonPath("$.components.schemas.ProductRequest.properties.sku.example")
+                        .value("DEMO-KEY-01"));
+
+        mockMvc.perform(get("/swagger-ui/index.html"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML));
+    }
+
     private String validProduct(String name, String sku) throws Exception {
         return objectMapper.writeValueAsString(
                 new ProductRequest(name, sku, new java.math.BigDecimal("9.99"), 3));
